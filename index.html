@@ -41,7 +41,7 @@ nav div{display:flex;align-items:center;gap:20px;font-size:14px;color:rgba(255,2
 .stick{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr;align-items:center}
 .stage{position:relative;height:100%;perspective:1500px;overflow:clip}
 .rig{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
-.stage .c{position:absolute;left:50%;top:50%;width:clamp(110px,13vw,200px);aspect-ratio:4/5;margin:-8% 0 0 -6.5%;backface-visibility:visible;transition:transform 1.4s cubic-bezier(.22,1,.36,1),filter .5s;will-change:transform}
+.stage .c{position:absolute;left:50%;top:50%;width:clamp(110px,13vw,200px);aspect-ratio:4/5;margin:-8% 0 0 -6.5%;backface-visibility:visible;transition:transform 1.9s cubic-bezier(.65,0,.35,1),filter .5s;will-change:transform}
 .stage .c img{pointer-events:none}
 .libtxt{padding:0 5vw 0 2vw;position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;gap:28px}
 .libtxt h2{font-size:clamp(40px,5.6vw,88px);transition:opacity .5s}
@@ -261,17 +261,19 @@ fl.push({d,x:h[0],y:h[1],r:h[2],z:h[3],p:i*2.3,cx:0,cy:0,host:cta})});
 /* LIBRARY scenes: one set of cards, 7 layouts, CSS-transitioned */
 const stage=$('#stage'),rig=document.createElement('div'),cards=[];rig.className='rig';stage.append(rig);
 for(let i=0;i<N;i++){const c=document.createElement('div');c.className='c hv';c.innerHTML=`<img src="${IMG(i+1)}" alt="">`;rig.append(c);cards.push(c)}
+/* semua layout memakai daftar transform yang SAMA persis, jadi browser menginterpolasi tiap nilai secara linear (tanpa jalur melengkung/melompat) */
+const T=(rx,ry,rz,x,y,z,cy=0,cz=0,sc=1)=>`rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) translate3d(${x}px,${y}px,${z}px) rotateY(${cy}deg) rotateZ(${cz}deg) scale(${sc})`;
 const L=[
- (i,n)=>{const a=(i-n/2)*.28;return`translate3d(${Math.sin(a)*520}px,${(i%3-1)*10}px,${Math.cos(a)*-300+150}px) rotateY(${a*-60}deg)`}, // carousel
- (i,n)=>{const a=i/n*Math.PI*2;return`rotateX(-10deg) rotateY(${a}rad) translateZ(330px)`}, // ring
- (i,n)=>{const c=i%4,r=(i/4|0)-1;return`rotateX(48deg) rotateZ(-28deg) translate(${(c-1.5)*210}px,${r*270}px)`}, // grid
- (i,n)=>`translate3d(${(i-n/2)*70}px,${Math.sin(i*.9)*70}px,${-i*20}px) rotateZ(${-24+i*4}deg)`, // roll
- (i,n)=>`translate3d(${(Math.sin(i*7.3))*320}px,${Math.cos(i*3.1)*330}px,${Math.sin(i*5)*200}px) rotateZ(${Math.sin(i*9)*40}deg)`, // field
- (i,n)=>`translate3d(${(i%4-1.5)*200}px,${((i/4|0)-1)*260}px,0)`, // reveal
- (i,n)=>`translate3d(${i*45-250}px,${i*25-140}px,${-i*30}px) rotateZ(${i*6-20}deg) scale(${1-i*.025})`  // trail
+ (i,n)=>{const a=(i-n/2)*.28;return T(0,0,0,Math.sin(a)*520,(i%3-1)*10,Math.cos(a)*-300+150,a*-60)}, // carousel
+ (i,n)=>T(-10,i/n*360,0,0,0,330), // ring
+ (i,n)=>T(48,0,-28,(i%4-1.5)*210,((i/4|0)-1)*270,0), // grid
+ (i,n)=>T(0,0,0,(i-n/2)*70,Math.sin(i*.9)*70,-i*20,0,-24+i*4), // roll
+ (i,n)=>T(0,0,0,Math.sin(i*7.3)*320,Math.cos(i*3.1)*330,Math.sin(i*5)*200,0,Math.sin(i*9)*40), // field
+ (i,n)=>T(0,0,0,(i%4-1.5)*200,((i/4|0)-1)*260,0), // reveal
+ (i,n)=>T(0,0,0,i*45-250,i*25-140,-i*30,0,i*6-20,1-i*.025) // trail
 ];
 let cur=-1;
-function setScene(k){if(k===cur)return;cur=k;cards.forEach((c,i)=>{c.style.transitionDelay=(i*28)+'ms';c.style.transform=L[k](i,N)});
+function setScene(k){if(k===cur)return;cur=k;cards.forEach((c,i)=>{c.style.transitionDelay=(i*22)+'ms';c.style.transform=L[k](i,N)});
  $$('#cats li').forEach((li,j)=>li.classList.toggle('on',j===k))}
 
 /* MARQUEE */
